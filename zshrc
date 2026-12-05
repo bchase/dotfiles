@@ -108,3 +108,10 @@ export EDITOR="$HOME/nvim/nvim-linux-x86_64--nightly--0_13/bin/nvim"
 
 # opencode
 export PATH=/home/bosco/.opencode/bin:$PATH
+
+# bun completions
+[ -s "/home/bosco/.bun/_bun" ] && source "/home/bosco/.bun/_bun"
+
+# bun
+export BUN_INSTALL="$HOME/.bun"
+export PATH="$BUN_INSTALL/bin:$PATH"
