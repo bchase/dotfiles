@@ -1,5 +1,15 @@
--- require('lspconfig').rust_analyzer.setup = function() end
-vim.lsp.config.rust_analyzer.setup = function() end
+-- -- require('lspconfig').rust_analyzer.setup = function() end
+-- vim.lsp.config("rust_analyzer", {
+--   settings = {
+--     ["rust-analyzer"] = {
+--       cargo = {
+--         features = { "ssr" }, -- or "all" to enable every feature
+--       },
+--     },
+--   },
+-- })
+-- vim.lsp.enable("rust_analyzer")
+-- vim.lsp.config.rust_analyzer.setup = function() end
 
 -- local lsp = require('lsp-zero')
 

@@ -16,6 +16,7 @@ vim.g.rustaceanvim = {
           buildScripts = {
             enable = true,
           },
+          features = { "ssr" }, -- or "all" to enable all features
         },
         check = {
           command = "clippy",

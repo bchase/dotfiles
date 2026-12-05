@@ -9,14 +9,47 @@ vim.keymap.set('x', ';', ':', { noremap = true })
 vim.keymap.set('x', ':', ';', { noremap = true })
 
 -- jump to next error
+-- -- < nvim 0.12
+-- vim.keymap.set("n", "<leader>ge", function()
+--   -- -- vim.diagnostic.open_float
+--   vim.diagnostic.goto_next({ severity=vim.diagnostic.severity.ERROR })
+-- end)
 vim.keymap.set("n", "<leader>ge", function()
-  -- -- vim.diagnostic.open_float
-  vim.diagnostic.goto_next({ severity=vim.diagnostic.severity.ERROR })
+  vim.diagnostic.jump({
+    count = 1,
+    severity = vim.diagnostic.severity.ERROR,
+    float = false,  -- disable the auto-float
+    on_jump = function(_, bufnr)
+      local _, win = vim.diagnostic.open_float({
+        bufnr = bufnr,
+        scope = "cursor",
+        focus = false,
+      })
+      -- if win and vim.api.nvim_win_is_valid(win) then
+      --   vim.api.nvim_win_set_height(win, 20)
+      -- end
+    end,
+  })
 end)
+-- -- < nvim 0.12
+-- vim.keymap.set("n", "<leader>gn", function()
+--   -- -- vim.diagnostic.open_float
+--   vim.diagnostic.goto_next()
+-- end)
 vim.keymap.set("n", "<leader>gn", function()
-  -- -- vim.diagnostic.open_float
-  vim.diagnostic.goto_next()
+  vim.diagnostic.jump({
+    count = 1,
+    float = false,  -- disable the auto-float
+    on_jump = function(_, bufnr)
+      local _, win = vim.diagnostic.open_float({
+        bufnr = bufnr,
+        scope = "cursor",
+        focus = false,
+      })
+    end,
+  })
 end)
+
 
 -- save file then reload buffer (for running gleam `deriv`)
 vim.keymap.set('n', '<Leader>s', function()
@@ -54,3 +87,7 @@ for i=0,25 do vim.keymap.set("n", "<leader><leader>"..low(i),
 
 -- show lsp code actions
 vim.keymap.set("n", "<leader>ca", vim.lsp.buf.code_action, { desc = "LSP Code Action" })
+
+vim.keymap.set('n', '<leader>jj', function()
+  vim.api.nvim_buf_clear_namespace(0, vim.api.nvim_create_namespace('nvim.multicursor'), 0, -1)
+end, { desc = 'Clear multicursors' })

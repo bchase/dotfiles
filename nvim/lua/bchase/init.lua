@@ -96,6 +96,8 @@ vim.api.nvim_create_autocmd("FileType", {
 vim.g.netrw_browsex_viewer = "xdg-open"
 
 vim.g.loaded_matchit = 0
+vim.g.loaded_dir = 1
+vim.g.loaded_nvim_dir_plugin = 1
 -- vim.g.loaded_netrw = 0
 vim.cmd('packadd matchit')
 

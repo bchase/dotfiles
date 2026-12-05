@@ -53,6 +53,15 @@ return require('packer').startup(function(use)
     end,
   }
 
+  use {
+    'rayliwell/tree-sitter-rstml',
+    requires = { 'nvim-treesitter/nvim-treesitter' },
+    run = ':TSUpdate',
+    config = function()
+      require('tree-sitter-rstml').setup()
+    end
+  }
+
   -- use({
   --   'rose-pine/neovim',
   --   as = 'rose-pine',
