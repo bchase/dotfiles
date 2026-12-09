@@ -4,23 +4,74 @@ vim.pack.add {{
   version = vim.version.range('^9')
 }}
 
--- vim.g.rustaceanvim = {
---   server = {
---     default_settings = {
---       ['rust-analyzer'] = {
---         procMacro = {
---           enable = true,
---         },
---         cargo = {
---           loadOutDirsFromCheck = true,
---         },
---         checkOnSave = {
---           command = "clippy",
---         },
---       },
---     },
---   },
--- }
+vim.g.rustaceanvim = {
+  server = {
+    cmd = function()
+      return { "rustup", "run", "stable", "rust-analyzer" }
+    end,
+    default_settings = {
+      ['rust-analyzer'] = {
+        procMacro = {
+          enable = true,
+          attributes = {
+            enable = true,
+          },
+        },
+        cargo = {
+          loadOutDirsFromCheck = true,
+          buildScripts = {
+            enable = true,
+          },
+          -- features = { "ssr" }, -- or "all" to enable all features
+          features = "all",
+        },
+        check = {
+          command = "clippy",
+          extraArgs = { "--no-deps" }
+        },
+        -- diagnostics = {
+        --   disabled = { "unresolved-proc-macro", "macro-error" }
+        -- },
+      },
+    },
+  },
+}
+
+-- Rust syntax highlighting inside strings (e.g. sql, graphql)
+local function clear_macro_string_lsp()
+  vim.api.nvim_set_hl(0, "@lsp.type.string.rust", {})
+  vim.api.nvim_set_hl(0, "@lsp.mod.macro.rust", {})
+  vim.api.nvim_set_hl(0, "@lsp.typemod.string.macro.rust", {})
+end
+clear_macro_string_lsp()
+vim.api.nvim_create_autocmd("ColorScheme", {
+  callback = clear_macro_string_lsp,
+})
+local function repaint_ts(buf)
+  buf = buf or vim.api.nvim_get_current_buf()
+  if not vim.api.nvim_buf_is_valid(buf) then
+    return
+  end
+  local hl = vim.treesitter.highlighter.active[buf]
+  if not hl or not hl.tree then
+    return
+  end
+  local lang = hl.tree:lang()
+  vim.treesitter.stop(buf)
+  vim.treesitter.start(buf, lang)
+end
+vim.api.nvim_create_autocmd("BufReadPost", {
+  pattern = "*.rs",
+  callback = function(args)
+    vim.defer_fn(function()
+      repaint_ts(args.buf)
+    end, 150)
+  end,
+})
+vim.keymap.set("n", "<leader>t", function()
+  repaint_ts(0)
+end, { desc = "Repaint Tree-sitter highlights" })
+
 -- if vim.lsp.config then
 --   vim.lsp.config('rust-analyzer', {
 --     settings = {
